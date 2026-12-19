@@ -1,23 +1,380 @@
-import React from 'react';
-import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,ArrowDown,Code2,Workflow,PenTool,MapPin} from 'lucide-react';
-import '../../shared/base.css';
-import './style.css';
+import React, { useState, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  ArrowUp,
+  ArrowLeft,
+  ArrowRight,
+  X,
+  Plus,
+  Globe2,
+  Maximize2,
+} from "lucide-react";
+import { projects, categories, mats, cisd, ventra } from "./work";
+import "./style.css";
 
-const discoveryUrl=import.meta.env.VITE_DISCOVERY_URL||'https://adil-khb.github.io/discovery-assistant/';
-const projects=window.portfolioProjects||[];
-const automation=[
-  {n:'01',title:'invoicing, without the busywork.',name:'SAI Vision Services',tools:'Google Apps Script / Google Sheets',problem:'Managing invoices for two brands means keeping records consistent while producing the right document for each business.',solution:'A dual-brand invoicing app built around Google Sheets, with Apps Script connecting the spreadsheet workflow to branded invoice preparation.',outcome:'One shared workflow for two brands.'},
-  {n:'02',title:'from project updates to published posts.',name:'Construction & renovation',tools:'Facebook API / workflow automation',problem:'Sharing construction progress competes with the day-to-day work of running projects.',solution:'Facebook API integration to automate posting construction and renovation updates.',outcome:'A repeatable way to share work in progress.'},
-  {n:'03',title:'content that publishes itself.',name:'ventra group & lifecare goals',tools:'Claude API / Meta Graph API / GitHub Actions',problem:'Two Australian businesses needed fresh blog and social content running on a schedule, without someone manually writing, formatting, and posting every update.',solution:"An automated pipeline using the Claude API for on-brand content generation, brand-coloured image processing, Meta's Graph API for Facebook publishing, and GitHub Actions to push updates live on each site — running hands-off on a fixed schedule.",outcome:'A fully automated content and publishing pipeline for two brands.'}
+function Mark({ smile = false }) {
+  return (
+    <svg
+      className={smile ? "seal" : "mark"}
+      viewBox="-50 -50 100 100"
+      aria-hidden="true"
+    >
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect
+          key={i}
+          transform={"rotate(" + i * 30 + ")"}
+          x={smile ? -12 : -5}
+          y="-49"
+          width={smile ? 24 : 10}
+          height="50"
+          rx={smile ? 12 : 0}
+        />
+      ))}
+      {smile && (
+        <g fill="currentColor">
+          <ellipse cx="-10" cy="-9" rx="3.5" ry="9" />
+          <ellipse cx="10" cy="-9" rx="3.5" ry="9" />
+          <path
+            d="M-21 6 Q0 39 21 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
+function Controls({ index, total, move }) {
+  return (
+    <div className="controls">
+      <button aria-label="Previous design" onClick={() => move(-1)}>
+        <ArrowLeft />
+      </button>
+      <span>
+        {String(index + 1).padStart(2, "0")} / {total}
+      </span>
+      <button aria-label="Next design" onClick={() => move(1)}>
+        <ArrowRight />
+      </button>
+    </div>
+  );
+}
+function External({ project: p }) {
+  return (
+    p.url && (
+      <a className="under" href={p.url} target="_blank" rel="noreferrer">
+        {p.url.includes("behance.net") ? "View on Behance" : "Visit site"}{" "}
+        <ArrowUpRight size={19} />
+      </a>
+    )
+  );
+}
+const sampler = [
+  mats[0],
+  cisd,
+  mats[2],
+  projects.find((p) => p.slug === "brand-design-bashir-trading"),
+  ventra,
+  projects.find((p) => p.slug === "packaging-cannon-keys"),
 ];
-function SectionLabel({n,children}){return <div className="section-label"><span className="mono">{n}</span><span className="eyebrow">/ {children}</span></div>;}
-function App(){return <div className="site"><a className="skip-link" href="#home">Skip to content</a><header className="site-header"><a href="#home" className="wordmark" aria-label="Adil home">a<span className="teal">/</span></a><nav aria-label="Primary"><a className="text-link" href="#home">-&gt; / home</a><a className="text-link" href="#projects">-&gt; / projects</a><a className="text-link" href="#contact">-&gt; / contact</a></nav><span className="header-location mono">mauritius <span className="teal">↗</span></span></header>
-  <main><section id="home" className="hero"><div className="hero-meta"><span className="eyebrow">software engineer & operations professional</span><span className="eyebrow">20°s / 57°e</span></div><h1>adil<br/>khodabacchus<span className="teal">.</span></h1><div className="hero-bottom"><p>hey there! i build clean websites, automation systems, and AI-assisted tools — with a focus on <span>clarity, practicality, and getting real work done.</span></p><a className="explore-link" href="#projects" aria-label="Explore selected work"><ArrowDown size={22}/><span className="mono">explore the work</span></a></div><div className="hero-disciplines mono"><span>01 / software</span><span>02 / systems</span><span>03 / design</span></div></section>
-  <section id="projects" className="featured"><SectionLabel n="01">featured project</SectionLabel><div className="feature-heading"><div><span className="eyebrow teal">a better way to begin a project</span><h2>discovery assistant<span className="teal">↗</span></h2></div><span className="project-type mono">hr-tech / interactive tool</span></div><div className="feature-layout"><div className="feature-copy"><h3>good requirements start<br/>with better conversations.</h3><p>An interactive client discovery and requirements-gathering tool, built for HR-tech consulting workflows.</p><p>Consultants gather discovery answers manually and write up requirements documents by hand. This tool turns a structured questionnaire into a live capture flow, then generates a clean requirements document.</p><a className="primary text-link" href={discoveryUrl} target="_blank" rel="noreferrer">-&gt; / try it live <ArrowUpRight size={17}/></a><p className="method-note">Researched and adapted from real consulting methodology. Built to make the process practical.</p><div className="tech-tags mono"><span>react</span><span>local storage</span><span>document generation</span></div></div><a className="feature-visual" href={discoveryUrl} target="_blank" rel="noreferrer" aria-label="Try Discovery Assistant"><div className="visual-top mono"><span><span className="window-dot"/> discovery assistant</span><ArrowUpRight size={15}/></div><img src="./discovery-preview.png" alt="Discovery Assistant showing the Northstar Services sample session, category progress, and captured HR requirements." width="1280" height="720"/><div className="visual-bottom mono"><span>discover → capture → document</span><span>open the workspace ↗</span></div></a></div><div className="feature-foot"><span className="eyebrow">a working prototype, ready to explore</span><p>Try the sample scenario. Edit an answer. Generate a document.</p><span className="mono teal">no sign-up needed</span></div></section>
-  <section className="automation"><SectionLabel n="02">automation & low-code</SectionLabel><div className="section-intro"><h2>less repetition.<br/><span className="muted-heading">more useful work.</span></h2><p>Practical systems for the work that happens between the big ideas.</p></div><div className="automation-grid">{automation.map(a=><article key={a.n} className="automation-entry"><div className="entry-meta"><span className="mono teal">{a.n} /</span><span className="eyebrow">{a.name.toLowerCase()}</span><Workflow size={18}/></div><h3>{a.title}</h3><p>{a.problem}</p><p>{a.solution}</p><div className="outcome"><span className="mono">outcome /</span><span>{a.outcome}</span></div><div className="entry-tools mono">{a.tools}</div></article>)}</div></section>
-  <section id="about" className="about-section"><SectionLabel n="03">a little about me</SectionLabel><div className="about-layout"><h2>i work where<br/>technology meets<br/><span className="teal">the everyday.</span></h2><div><p>I’m Adil, a software engineer and operations professional based in Mauritius, with a BSc (Hons) in Software Engineering.</p><p>My background spans operations management at SAI Vision Services, entrepreneurship through AKB Contracting, IT, graphic design, and financial auditing. That mix shapes how I build: understand the process, make the information clear, and create something people can actually use.</p><p>I’m interested in the practical side of AI and automation — tools that fit into real workflows and help move work forward.</p><span className="location-line mono"><MapPin size={15}/> based in mauritius · building for everywhere</span></div></div></section>
-  <section className="other-projects"><SectionLabel n="04">other projects <span className="project-count">[{projects.length}]</span></SectionLabel><div className="section-intro"><h2>websites. identities.<br/><span className="muted-heading">and everything in between.</span></h2><p>A collection of web and visual design work.</p></div><div className="project-list">{projects.map((p,i)=><details key={p.slug} className="project-entry"><summary><span className="mono project-index">{String(i+1).padStart(2,'0')}</span><span className="project-name">{p.title}</span><span className="project-category mono">{p.externalLabel==='behance'?'visual design':p.externalLabel==='proposal'?'website proposal':'web development'}</span><span className="details-plus" aria-hidden="true">+</span></summary><div className="project-details"><div><h3>{p.subtitle}</h3><p>{p.body}</p><a className="text-link teal" href={p.externalHref} target="_blank" rel="noreferrer">-&gt; / {p.externalLabel} <ArrowUpRight size={14}/></a></div></div></details>)}</div></section>
-  <section className="skills"><SectionLabel n="05">the toolkit</SectionLabel><div className="skills-grid"><div><Code2 size={21}/><h3>software development</h3><p>Web development<br/>JavaScript & React<br/>APIs & integrations<br/>Google Apps Script</p></div><div><Workflow size={21}/><h3>operations & process design</h3><p>Workflow mapping<br/>Requirements gathering<br/>Business operations<br/>Financial auditing</p></div><div><span className="ai-icon mono">[ai]</span><h3>Automation &amp; API Tools</h3><p>Low-code automation (Google Apps Script on Google Workspace/Sheets)<br/>API integration (Claude API, Meta Graph API, Google Sheets API, GitHub API)<br/>Prompt design for AI-generated content<br/>Workflow automation (GitHub Actions, scheduled/cron-based pipelines)</p></div><div><PenTool size={21}/><h3>design</h3><p>Visual identity<br/>Graphic & editorial design<br/>Web & interface design<br/>Information hierarchy</p></div></div></section>
-  <section id="contact" className="contact"><SectionLabel n="06">get in touch</SectionLabel><div className="contact-layout"><h2>have something<br/>in mind<span className="teal">?</span></h2><div><p>Let’s talk about what you’re working on.</p><a href="mailto:akbcontractingltd@gmail.com" className="contact-link"><span className="mono">-&gt; / email</span><span>akbcontractingltd@gmail.com</span><ArrowUpRight size={20}/></a><a href="https://wa.me/23057086197" target="_blank" rel="noreferrer" className="contact-link"><span className="mono">-&gt; / whatsapp</span><span>+230 57086197</span><ArrowUpRight size={20}/></a></div></div></section></main><footer><span className="mono">© {new Date().getFullYear()} adil khodabacchus</span><span className="mono">built with intention. kept simple.</span><a className="text-link" href="#home">↑ / back to top</a></footer></div>;}
-createRoot(document.getElementById('root')).render(<App/>);
+function Gallery({ open, stack = false }) {
+  const items = stack ? sampler : mats;
+  const [index, set] = useState(0);
+  const at = (n) => items[(index + n + items.length) % items.length];
+  const move = (n) => set((index + n + items.length) % items.length);
+  return (
+    <div className={stack ? "stack" : "series"}>
+      <div className="prints">
+        {stack &&
+          [1, 2].map((n) => (
+            <button
+              key={n}
+              className={"back b" + n}
+              onClick={() => move(n)}
+              aria-label={"Bring forward " + at(n).title}
+            >
+              <img src={at(n).images[0]} alt="" />
+            </button>
+          ))}
+        <button
+          className="front"
+          onClick={() => open(at(0), items)}
+          aria-label={"Inspect " + at(0).title}
+        >
+          <img
+            key={at(0).slug}
+            loading={stack ? "eager" : "lazy"}
+            src={at(0).images[0]}
+            alt={at(0).title + " " + at(0).category}
+          />
+          {stack ? <Mark smile /> : <Maximize2 />}
+        </button>
+      </div>
+      <div className="caption">
+        <span aria-live="polite">
+          {at(0).title}
+          {stack && " — " + at(0).category}
+        </span>
+        <Controls index={index} total={items.length} move={move} />
+      </div>
+    </div>
+  );
+}
+function Viewer({ selection, close }) {
+  const dialog = useRef();
+  const [index, set] = useState(selection.index);
+  const [slide, show] = useState(0);
+  const list = selection.list,
+    p = list[index];
+  function move(n) {
+    set((index + n + list.length) % list.length);
+    show(0);
+    dialog.current.scrollTop = 0;
+  }
+  useEffect(() => {
+    const d = dialog.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby="title"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === dialog.current) close();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "ArrowRight") move(1);
+      }}
+    >
+      <div className="inside">
+        <div className="row">
+          {list.length > 1 ? (
+            <Controls index={index} total={list.length} move={move} />
+          ) : (
+            <span>{p.category}</span>
+          )}
+          <button aria-label="Close preview" onClick={close} autoFocus>
+            <X />
+          </button>
+        </div>
+        {p.images.length > 0 && (
+          <img
+            key={p.images[slide]}
+            className="preview"
+            src={p.images[slide]}
+            alt={p.title + " — " + p.category + " " + (slide + 1)}
+          />
+        )}
+        {p.images.length > 1 && (
+          <div className="thumbs">
+            {p.images.map((src, i) => (
+              <button
+                key={src}
+                aria-pressed={i === slide}
+                onClick={() => show(i)}
+              >
+                <img src={src} alt={"View image " + (i + 1)} />
+              </button>
+            ))}
+          </div>
+        )}
+        <div aria-live="polite">
+          <h2 id="title">{p.title}</h2>
+          <strong>{p.tools || p.category}</strong>
+          <p>{p.body}</p>
+          <div className="destinations">
+            <External project={p} />
+            {p.images.length > 0 && (
+              <a
+                className="under"
+                href={p.images[slide]}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Full-size image <Maximize2 size={17} />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+function Archive({ open }) {
+  const [filter, set] = useState("All");
+  const list = projects.filter(
+    (p) => filter === "All" || p.category === filter,
+  );
+  return (
+    <section id="archive">
+      <h2>Project archive</h2>
+      <div className="filters">
+        {categories.map((c) => (
+          <button key={c} aria-pressed={filter === c} onClick={() => set(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+      <span className="sr" role="status">
+        {list.length} projects shown
+      </span>
+      <div className="grid">
+        {list.map((p) => (
+          <button className="tile" key={p.slug} onClick={() => open(p, list)}>
+            {p.images.length ? (
+              <img src={p.images[0]} alt="" loading="lazy" />
+            ) : (
+              <span className="tools">{p.tools}</span>
+            )}
+            <span className="row">
+              {p.title}
+              <Plus size={20} />
+            </span>
+            <small>{p.category}</small>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+function App() {
+  const [selection, select] = useState(null);
+  const open = (p, list = projects) => select({ list, index: list.indexOf(p) });
+  return (
+    <>
+      <a className="skip" href="#home">
+        Skip to content
+      </a>
+      <header>
+        <a href="#home" className="name">
+          <Mark />
+          Adil Khodabacchus
+        </a>
+        <nav>
+          <a href="#projects">Work</a>
+          <a href="#archive">Archive</a>
+          <a href="#about">About</a>
+        </nav>
+        <a className="under" href="#contact">
+          Get in touch <ArrowUpRight size={19} />
+        </a>
+      </header>
+      <main>
+        <section id="home">
+          <div className="intro">
+            <h1>
+              Graphic
+              <br />
+              Designer<span>.</span>
+            </h1>
+            <p>
+              I’m Adil, a graphic designer based in Mauritius. I create visual
+              identities and publications, and design and code websites.
+            </p>
+            <a className="cta" href="#projects">
+              Selected work <ArrowDown size={20} />
+            </a>
+          </div>
+          <Gallery open={open} stack />
+        </section>
+        <section id="projects">
+          <div className="row">
+            <h2>Selected work</h2>
+            <a className="under" href="#archive">
+              All projects <ArrowDown size={18} />
+            </a>
+          </div>
+          <div className="features">
+            {[cisd, ventra].map((p) => (
+              <article key={p.slug}>
+                <button
+                  className="art"
+                  onClick={() => open(p)}
+                  aria-label={"Inspect " + p.title}
+                >
+                  <img src={p.images[0]} alt={p.title} />
+                </button>
+                <h3>
+                  <button className="row" onClick={() => open(p)}>
+                    {p.title}
+                    <Plus />
+                  </button>
+                </h3>
+                <strong>{p.category}</strong>
+                <p>{p.body}</p>
+                {p.url ? (
+                  <External project={p} />
+                ) : (
+                  <button className="under" onClick={() => open(p)}>
+                    View both vehicles <Plus size={18} />
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="collection">
+          <div>
+            <h2>
+              Deskmat
+              <br />
+              collection
+            </h2>
+            <p>
+              From the amber fields of Honey to the night sky of Delta, explore
+              eleven studies in colour for the space beneath a keyboard.
+            </p>
+          </div>
+          <Gallery open={open} />
+        </section>
+        <Archive open={open} />
+        <section id="about">
+          <h2>About me</h2>
+          <div>
+            <h3>Adil Khodabacchus</h3>
+            <p>
+              <Globe2 size={18} /> Mauritius
+            </p>
+            <p>
+              My design work spans graphic design at Explorateur, government
+              communications at the Ministry of Finance, and digital content and
+              business design at AKB Contracting and SAI Vision Services.
+            </p>
+            <p>
+              I also work in operations management and hold a BSc (Hons) in
+              Software Engineering from the University of Mauritius. That
+              background helps me take a design through to a working website or
+              automate the steps between preparing an image and publishing it.
+            </p>
+            <strong>Design toolkit</strong>
+            <p>
+              Adobe Photoshop, Illustrator and InDesign, advanced PowerPoint
+              presentation design, Canva and video editing.
+            </p>
+          </div>
+        </section>
+      </main>
+      <footer id="contact">
+        <h2>Get in touch</h2>
+        <a className="under" href="mailto:akbcontractingltd@gmail.com">
+          akbcontractingltd@gmail.com <ArrowUpRight />
+        </a>
+        <a className="under" href="https://wa.me/23058081186">
+          WhatsApp +230 5808 1186 <ArrowUpRight />
+        </a>
+        <a href="#home">
+          Back to top <ArrowUp />
+        </a>
+      </footer>
+      {selection && <Viewer selection={selection} close={() => select(null)} />}
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
