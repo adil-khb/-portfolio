@@ -530,7 +530,9 @@ h3 button:hover {
 
   .controls button,
   .cta {
-    transition: background-color 160ms ease, color 160ms ease;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
   .controls svg {
@@ -550,5 +552,101 @@ h3 button:hover {
       opacity: 0.65;
       transform: translateY(5px);
     }
+  }
+}
+
+.scene {
+  position: relative;
+  display: block;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.inside > .row {
+  z-index: 1;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.playback {
+  border: var(--rule);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+.playback:hover {
+  background: var(--lime);
+}
+.issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  margin: 0 0 20px;
+}
+.issues a {
+  gap: 12px;
+  font-weight: 600;
+}
+.issues img {
+  width: 58px;
+  height: 82px;
+  object-fit: contain;
+}
+.issues svg {
+  vertical-align: middle;
+}
+.issues small {
+  display: block;
+  font-weight: 400;
+  margin-top: 6px;
+}
+.issues a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 500px) {
+  .caption:has(.playback) {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .caption:has(.playback) > span {
+    max-width: none;
+    flex: 1 0 86px;
+  }
+  .issues {
+    gap: 16px;
+  }
+  .issues a {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .issues small {
+    font-size: 13px;
+  }
+  .issues img {
+    width: 40px;
+    height: 57px;
+  }
+}
+
+@media (max-width: 800px) {
+  .collection .under {
+    margin-top: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .seal {
+    transition: transform 0.36s cubic-bezier(0.2, 1.5, 0.5, 1);
+  }
+  .front:hover .seal {
+    transform: rotate(-6deg);
   }
 }

@@ -11,7 +11,8 @@ import {
   Globe2,
   Maximize2,
 } from "lucide-react";
-import { projects, categories, mats, cisd, ventra } from "./work";
+import { Artwork, PlaybackButton, MotionProvider } from "./Artwork";
+import { issues, projects, categories, mats, cisd, ventra } from "./work";
 import "./style.css";
 
 function Mark({ smile = false }) {
@@ -63,6 +64,22 @@ function Controls({ index, total, move }) {
     </div>
   );
 }
+function Issues({ project }) {
+  if (project !== cisd) return null;
+  return (
+    <div className="issues">
+      {issues.map(({ number, date, url }) => (
+        <a key={number} href={url} target="_blank" rel="noreferrer">
+          <img src={"./work/cisd-" + number + ".png"} alt="" loading="lazy" />
+          <span>
+            Issue {number} · PDF <ArrowUpRight size={16} />
+            <small>{date}</small>
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
 function External({ project: p }) {
   return (
     p.url && (
@@ -105,12 +122,7 @@ function Gallery({ open, stack = false }) {
           onClick={() => open(at(0), items)}
           aria-label={"Inspect " + at(0).title}
         >
-          <img
-            key={at(0).slug}
-            loading={stack ? "eager" : "lazy"}
-            src={at(0).images[0]}
-            alt={at(0).title + " " + at(0).category}
-          />
+          <Artwork key={at(0).slug} project={at(0)} stack={stack} />
           {stack ? <Mark smile /> : <Maximize2 />}
         </button>
       </div>
@@ -119,7 +131,10 @@ function Gallery({ open, stack = false }) {
           {at(0).title}
           {stack && " — " + at(0).category}
         </span>
-        <Controls index={index} total={items.length} move={move} />
+        <div className="transport">
+          <PlaybackButton project={at(0)} />
+          <Controls index={index} total={items.length} move={move} />
+        </div>
       </div>
     </div>
   );
@@ -160,17 +175,15 @@ function Viewer({ selection, close }) {
           ) : (
             <span>{p.category}</span>
           )}
-          <button aria-label="Close preview" onClick={close} autoFocus>
-            <X />
-          </button>
+          <div className="transport">
+            <PlaybackButton project={p} />
+            <button aria-label="Close preview" onClick={close} autoFocus>
+              <X />
+            </button>
+          </div>
         </div>
         {p.images.length > 0 && (
-          <img
-            key={p.images[slide]}
-            className="preview"
-            src={p.images[slide]}
-            alt={p.title + " — " + p.category + " " + (slide + 1)}
-          />
+          <Artwork key={p.slug + slide} project={p} slide={slide} preview />
         )}
         {p.images.length > 1 && (
           <div className="thumbs">
@@ -189,6 +202,7 @@ function Viewer({ selection, close }) {
           <h2 id="title">{p.title}</h2>
           <strong>{p.tools || p.category}</strong>
           <p>{p.body}</p>
+          <Issues project={p} />
           <div className="destinations">
             <External project={p} />
             {p.images.length > 0 && (
@@ -210,7 +224,10 @@ function Viewer({ selection, close }) {
 function Archive({ open }) {
   const [filter, set] = useState("All");
   const list = projects.filter(
-    (p) => filter === "All" || p.category === filter,
+    (p) =>
+      filter === "All" ||
+      p.category === filter ||
+      (filter === "Motion" && p.motion),
   );
   return (
     <section id="archive">
@@ -237,7 +254,10 @@ function Archive({ open }) {
               {p.title}
               <Plus size={20} />
             </span>
-            <small>{p.category}</small>
+            <small>
+              {p.category}
+              {p.motion ? " · Motion" : ""}
+            </small>
           </button>
         ))}
       </div>
@@ -248,7 +268,7 @@ function App() {
   const [selection, select] = useState(null);
   const open = (p, list = projects) => select({ list, index: list.indexOf(p) });
   return (
-    <>
+    <MotionProvider viewing={!!selection}>
       <a className="skip" href="#home">
         Skip to content
       </a>
@@ -309,6 +329,7 @@ function App() {
                 </h3>
                 <strong>{p.category}</strong>
                 <p>{p.body}</p>
+                <Issues project={p} />
                 {p.url ? (
                   <External project={p} />
                 ) : (
@@ -331,6 +352,17 @@ function App() {
               From the amber fields of Honey to the night sky of Delta, explore
               eleven studies in colour for the space beneath a keyboard.
             </p>
+            <button
+              className="under"
+              onClick={() =>
+                open(
+                  mats[0],
+                  mats.filter((m) => m.motion),
+                )
+              }
+            >
+              Explore three motion studies <ArrowRight size={18} />
+            </button>
           </div>
           <Gallery open={open} />
         </section>
@@ -374,7 +406,7 @@ function App() {
         </a>
       </footer>
       {selection && <Viewer selection={selection} close={() => select(null)} />}
-    </>
+    </MotionProvider>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

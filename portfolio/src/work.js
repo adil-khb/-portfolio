@@ -58,6 +58,18 @@ export const cisd = entry(
   "Editorial",
   "I designed and published two electronic bulletins for the Ministry of Finance, Economic Planning & Development. I used strong section headings and a consistent page structure to help readers find their way through technical updates.",
 );
+export const issues = [
+  {
+    number: 2,
+    date: "July 2021",
+    url: "https://cisd.govmu.org/Documents/Newsletter/eNewsletterIssue2.pdf",
+  },
+  {
+    number: 3,
+    date: "December 2021",
+    url: "https://cisd.govmu.org/Documents/Newsletter/Newsletter%20Issue%203%20-%20Dec%202021.pdf",
+  },
+];
 export const ventra = entry(
   "ventra-fleet",
   "Ventra Group",
@@ -92,14 +104,18 @@ export const mats = [
   "Experiments",
 ].map((name, i) => {
   const title = i < 8 ? "GMK " + name : name;
-  return entry(
-    i === 10
-      ? "deskmats-experimentation"
-      : (i === 7 ? "" : "deskmat-") + title.toLowerCase().replaceAll(" ", "-"),
-    title,
-    "Deskmats",
-    matNotes[i],
-  );
+  return {
+    motion: i < 3 ? name : null,
+    ...entry(
+      i === 10
+        ? "deskmats-experimentation"
+        : (i === 7 ? "" : "deskmat-") +
+            title.toLowerCase().replaceAll(" ", "-"),
+      title,
+      "Deskmats",
+      matNotes[i],
+    ),
+  };
 });
 const identities = {
   "logo-marideal": "MariDeal",
@@ -181,4 +197,9 @@ export const projects = [
     tools: a.tools,
   })),
 ];
-export const categories = ["All", ...new Set(projects.map((p) => p.category))];
+export const categories = [
+  "All",
+  ...new Set(
+    projects.flatMap((p) => (p.motion ? [p.category, "Motion"] : [p.category])),
+  ),
+];
